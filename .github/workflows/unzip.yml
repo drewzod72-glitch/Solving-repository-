@@ -1,0 +1,20 @@
+{
+  "name": "Unzip uploaded project",
+  "on": {
+    "push": { "paths": ["*.zip"] },
+    "workflow_dispatch": null
+  },
+  "permissions": { "contents": "write" },
+  "jobs": {
+    "unzip": {
+      "runs-on": "ubuntu-latest",
+      "steps": [
+        { "uses": "actions/checkout@v4" },
+        {
+          "name": "Extract the zip and commit its contents",
+          "run": "ZIPFILE=$(ls *.zip | head -n 1)\nunzip -o \"$ZIPFILE\" -d .\nrm \"$ZIPFILE\"\ngit config user.name \"github-actions[bot]\"\ngit config user.email \"github-actions[bot]@users.noreply.github.com\"\ngit add -A\ngit commit -m \"Extract uploaded project zip\" || echo \"Nothing new to commit\"\ngit push\n"
+        }
+      ]
+    }
+  }
+}
